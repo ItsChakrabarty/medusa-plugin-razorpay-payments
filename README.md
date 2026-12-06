@@ -114,7 +114,7 @@ Leave out the payout module entry if you only want payments; the vendor screen t
 
 | Option | Type | Description |
 |---|---|---|
-| `encryptionSecret` | `string` | Secret for encrypting saved secrets. Falls back to `COOKIE_SECRET` with a warning. |
+| `encryptionSecret` | `string` | Secret for encrypting saved secrets. **Required in production**, at least 32 random characters: the app won't start without it. In development it falls back to `COOKIE_SECRET`, then a built-in value, with a warning. Generate one with `openssl rand -base64 32`. |
 | `envKeysConfigured` | `boolean` | Whether env variables provide keys, for the admin's "using env keys" note. |
 
 ### Provider options

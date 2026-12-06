@@ -8,7 +8,10 @@ import type { RazorpayConfig } from "./models/razorpay-config"
 
 /** Options of the module: the plugin options set in `medusa-config.ts` under `plugins`. */
 export type RazorpaySettingsModuleOptions = {
-  /** Secret used to encrypt stored secrets. Changing it makes saved secrets unreadable. */
+  /**
+   * Secret used to encrypt stored secrets. Changing it makes saved secrets
+   * unreadable. Required in production (at least 32 characters).
+   */
   encryptionSecret?: string
   /** Whether RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET are set, shown in the admin as a fallback. */
   envKeysConfigured?: boolean

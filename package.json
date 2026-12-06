@@ -1,6 +1,6 @@
 {
   "name": "mercur-plugin-razorpay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Razorpay for Medusa v2 and Mercur: payment provider (Checkout, capture, refunds, webhooks), Razorpay Route seller payouts, encrypted settings, admin settings page and seller payout onboarding.",
   "license": "MIT",
   "homepage": "https://github.com/ItsChakrabarty/mercur-plugin-razorpay#readme",

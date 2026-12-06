@@ -24,6 +24,7 @@ import {
 import {
   decryptSecret,
   encryptSecret,
+  resolveEncryptionSecret,
   secretHint,
 } from "../../lib/secret-crypto"
 import { RazorpayConfig } from "./models/razorpay-config"
@@ -95,13 +96,13 @@ export default class RazorpaySettingsModuleService extends MedusaService({
     super(...arguments)
     this.logger_ = container.logger as Logger | undefined
     this.envKeys_ = !!options.envKeysConfigured
-    if (!options.encryptionSecret) {
-      this.logger_?.warn(
-        "Razorpay settings: SETTINGS_ENCRYPTION_SECRET is not set; using COOKIE_SECRET to encrypt stored secrets."
-      )
-    }
-    this.secret_ =
-      options.encryptionSecret || process.env.COOKIE_SECRET || "supersecret"
+    // Refuses to start in production without a strong secret (see
+    // resolveEncryptionSecret); falls back with a warning in development.
+    this.secret_ = resolveEncryptionSecret({
+      encryptionSecret: options.encryptionSecret,
+      label: "Razorpay settings",
+      warn: (message) => this.logger_?.warn(message),
+    })
 
     // The provider calls this (cached for 30 s per process) before each Razorpay call.
     setRazorpayConfigResolver(() => this.getRuntimeConfig(), {
