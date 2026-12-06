@@ -1,0 +1,58 @@
+{
+  "razorpay": {
+    "title": "Razorpay",
+    "description": "Accept UPI, cards, netbanking and wallets with Razorpay. The key secret and webhook secret are stored encrypted and never shown again after saving.",
+    "loading": "Loading…",
+    "loadError": "Could not load settings: {{message}}",
+    "retry": "Retry",
+    "save": "Save",
+    "saved": "Razorpay settings saved",
+    "genericError": "Something went wrong.",
+    "on": "On",
+    "off": "Off",
+    "modeTest": "Test mode",
+    "modeLive": "Live mode",
+    "usingEnvKeys": "Using env keys",
+    "statusReady": "Ready",
+    "statusIncomplete": "Needs keys",
+    "statusOff": "Off",
+    "keys": {
+      "title": "API keys",
+      "description": "From the Razorpay Dashboard → Account & Settings → API Keys. Use test keys until you're ready to go live.",
+      "keyId": "Key ID",
+      "keyIdHint": "Starts with rzp_test_ or rzp_live_. Public: it is also sent to the storefront for Checkout.",
+      "keySecret": "Key secret",
+      "webhookSecret": "Webhook secret",
+      "secretPlaceholder": "Paste the secret",
+      "secretNone": "Nothing saved yet.",
+      "secretUnreadable": "The saved value can't be decrypted (the encryption secret changed). Enter it again.",
+      "secretWillBeRemoved": "The saved value will be removed when you save.",
+      "secretSaved": "Saved {{hint}}. Leave blank to keep it.",
+      "secretFromEnv": "Nothing saved here. The value from the server environment is used.",
+      "remove": "Remove",
+      "keep": "Keep",
+      "merchantName": "Business name (optional)",
+      "merchantNameHint": "Shown at the top of Razorpay Checkout."
+    },
+    "webhook": {
+      "title": "Webhooks",
+      "description": "In the Razorpay Dashboard → Webhooks, add both URLs below with the same secret as above. Razorpay doesn't accept localhost URLs, so use your public API address in production.",
+      "url": "Payments webhook URL",
+      "urlHint": "Events: payment.authorized, payment.captured, payment.failed, order.paid.",
+      "payoutUrl": "Seller payouts webhook URL",
+      "payoutUrlHint": "Events: transfer.processed, transfer.failed, product.route.activated, product.route.needs_clarification, product.route.under_review.",
+      "copy": "Copy",
+      "copied": "Webhook URL copied"
+    },
+    "payouts": {
+      "note": "Seller payouts use Razorpay Route with the same keys. Sellers enter their KYC and bank details in the vendor panel under Settings → Razorpay payouts, and are paid when their orders are fulfilled. Route must be enabled on your Razorpay account."
+    },
+    "verify": {
+      "title": "Test connection",
+      "description": "Checks the saved keys with a read-only Razorpay request. Save your changes first.",
+      "button": "Test connection",
+      "success": "Connected to Razorpay ({{mode}}) with key {{keyId}}"
+    },
+    "regionsNote": "To offer Razorpay at checkout, add it to each region under Settings → Regions → edit → Payment providers."
+  }
+}
