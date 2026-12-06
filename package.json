@@ -1,15 +1,15 @@
 {
-  "name": "mercur-plugin-razorpay",
-  "version": "0.1.1",
-  "description": "Razorpay for Medusa v2 and Mercur: payment provider (Checkout, capture, refunds, webhooks), Razorpay Route seller payouts, encrypted settings, admin settings page and seller payout onboarding.",
+  "name": "medusa-plugin-razorpay-payments",
+  "version": "0.2.0",
+  "description": "Razorpay payments for Medusa v2: Checkout (UPI, cards, netbanking, wallets), capture, refunds and webhooks, with encrypted settings and an admin settings page. Works in Medusa stores and Mercur marketplaces.",
   "license": "MIT",
-  "homepage": "https://github.com/ItsChakrabarty/mercur-plugin-razorpay#readme",
+  "homepage": "https://github.com/ItsChakrabarty/medusa-plugin-razorpay-payments#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ItsChakrabarty/mercur-plugin-razorpay.git"
+    "url": "git+https://github.com/ItsChakrabarty/medusa-plugin-razorpay-payments.git"
   },
   "bugs": {
-    "url": "https://github.com/ItsChakrabarty/mercur-plugin-razorpay/issues"
+    "url": "https://github.com/ItsChakrabarty/medusa-plugin-razorpay-payments/issues"
   },
   "keywords": [
     "medusa",
@@ -17,17 +17,16 @@
     "medusa-plugin",
     "medusa-plugin-integration",
     "medusa-plugin-payment",
-    "mercur",
     "razorpay",
     "payment",
+    "payments",
     "upi",
     "india",
-    "route",
-    "payouts",
-    "marketplace"
+    "mercur"
   ],
   "files": [
     ".medusa/server",
+    "medusa-admin.mjs",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"
@@ -39,11 +38,14 @@
     "./.medusa/server/src/modules/*": "./.medusa/server/src/modules/*/index.js",
     "./modules/*": "./.medusa/server/src/modules/*/index.js",
     "./providers/*": "./.medusa/server/src/providers/*/index.js",
+    "./admin": {
+      "import": "./medusa-admin.mjs",
+      "default": "./medusa-admin.mjs"
+    },
     "./*": "./.medusa/server/src/*.js"
   },
   "scripts": {
-    "codegen": "mercurjs codegen",
-    "build": "mercurjs codegen && mercurjs plugin:build",
+    "build": "mercurjs plugin:build",
     "check-types": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.check.json && tsc -p tsconfig.dashboard.json",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -52,31 +54,21 @@
   "peerDependencies": {
     "@medusajs/framework": ">=2.5.0 <3",
     "@medusajs/icons": ">=2.5.0 <3",
+    "@medusajs/js-sdk": ">=2.5.0 <3",
     "@medusajs/medusa": ">=2.5.0 <3",
     "@medusajs/ui": ">=4.0.0 <5",
-    "@mercurjs/admin": ">=2.4.0 <3",
-    "@mercurjs/client": ">=2.4.0 <3",
-    "@mercurjs/core": ">=2.4.0 <3",
-    "@mercurjs/dashboard-sdk": ">=2.4.0 <3",
-    "@mercurjs/types": ">=2.4.0 <3",
-    "@mercurjs/vendor": ">=2.4.0 <3",
     "react": "^18.3.0",
-    "react-i18next": ">=15"
+    "react-i18next": ">=13 <18"
   },
   "devDependencies": {
     "@medusajs/cli": "2.22.3",
     "@medusajs/framework": "2.22.3",
     "@medusajs/icons": "2.22.3",
+    "@medusajs/js-sdk": "2.22.3",
     "@medusajs/medusa": "2.22.3",
-    "@medusajs/test-utils": "2.22.3",
     "@medusajs/ui": "4.2.3",
-    "@mercurjs/admin": "2.4.1",
     "@mercurjs/cli": "2.4.1",
-    "@mercurjs/client": "2.4.1",
-    "@mercurjs/core": "2.4.1",
     "@mercurjs/dashboard-sdk": "2.4.1",
-    "@mercurjs/types": "2.4.1",
-    "@mercurjs/vendor": "2.4.1",
     "@swc/core": "^1.7.28",
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.2",

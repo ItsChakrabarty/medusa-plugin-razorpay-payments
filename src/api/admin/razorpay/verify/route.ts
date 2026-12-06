@@ -8,12 +8,7 @@ import type {
 } from "@medusajs/framework/http"
 
 import { verifyRazorpayCredentialsWorkflow } from "../../../../workflows/verify-razorpay-credentials"
-import type { VerifyRazorpayCredentialsResult } from "../../../../workflows/steps/verify-razorpay-credentials"
-
-/** Response of a successful check. */
-type AdminRazorpayVerifyResponse = {
-  success: boolean
-} & VerifyRazorpayCredentialsResult
+import type { AdminRazorpayVerifyResponse } from "../types"
 
 /**
  * `POST /admin/razorpay/verify`: runs the `verify-razorpay-credentials` workflow,

@@ -6,11 +6,14 @@
  * write-only: the API returns only a masked hint, and a blank field means
  * "keep the saved value".
  *
- * Data flows through the typed Mercur client (`client.admin.razorpay.*`), and all
- * text comes from `src/i18n/en.json` under `razorpay`.
+ * It works in both Medusa's admin and the Mercur admin. Data flows through the
+ * plugin's typed client (`razorpayApi`, built on Medusa's JS SDK), and all text
+ * comes from `src/admin/i18n/en.json` under `razorpay`. Seller-payout setup
+ * (a second webhook URL and a note) only shows when the API reports that
+ * `mercur-plugin-razorpay-payouts` is installed.
  */
 import { useEffect, useState, type ReactNode } from "react"
-import { useTranslation } from "react-i18next"
+
 import {
   Badge,
   Button,
@@ -25,24 +28,27 @@ import {
 } from "@medusajs/ui"
 import { CreditCard } from "@medusajs/icons"
 import type { RouteConfig } from "@mercurjs/dashboard-sdk"
-import type { InferClientOutput } from "@mercurjs/client"
-
-import { client } from "../../../lib/client"
-
-/** Backend origin, injected by the dashboard's Vite config (same value the client uses). */
-declare const __BACKEND_URL__: string
+import type { AdminRazorpayFeatures } from "../../../../api/admin/razorpay/types"
+import type { RazorpaySettingsView } from "../../../../modules/razorpay-settings/types"
+import { backendUrl, razorpayApi } from "../../../lib/client"
+import { usePluginT } from "../../../lib/i18n"
 
 /** Provider id segment of Medusa's payment webhook route for this provider. */
 const WEBHOOK_PATH = "/hooks/payment/razorpay_razorpay"
 
-/** Mercur's payout webhook route, used by Razorpay Route seller payouts. */
+/** Mercur's payout webhook route, used by Razorpay Route seller payouts (mercur-plugin-razorpay-payouts). */
 const PAYOUT_WEBHOOK_PATH = "/hooks/payout"
 
-/** Sidebar entry under Settings. The label is an i18n key in the default namespace. */
+/**
+ * Sidebar entry under Settings. The label is an i18n key in the default
+ * namespace. Mercur lists it under the "Payments" group declared in
+ * `_navigation.ts`; Medusa's admin ignores `group` and lists it under Extensions.
+ */
 export const config: RouteConfig = {
   label: "razorpay.title",
   icon: CreditCard,
   translationNs: "translation",
+  group: "payments",
 }
 
 /** Breadcrumb shown in the top bar. */
@@ -50,10 +56,8 @@ export const handle = {
   breadcrumb: () => "Razorpay",
 }
 
-/** Settings as returned by `GET /admin/razorpay/settings`, inferred from the route. */
-type Settings = InferClientOutput<
-  typeof client.admin.razorpay.settings.query
->["settings"]
+/** Settings as returned by `GET /admin/razorpay/settings`. */
+type Settings = RazorpaySettingsView
 
 /** Status of one write-only secret in the settings. */
 type SecretStatus = Settings["key_secret"]
@@ -90,7 +94,7 @@ function toForm(s: Settings): Form {
 /**
  * Extracts a displayable message from a client error.
  *
- * @param e - Error thrown by the typed client (carries the backend's message).
+ * @param e - Error thrown by the client (the JS SDK's FetchError carries the backend's message).
  * @param fallback - Text when the error has none.
  * @returns The message.
  */
@@ -105,8 +109,12 @@ function errorMessage(e: unknown, fallback: string): string {
  * States: loading, load error (with retry), and loaded.
  */
 export default function RazorpaySettingsPage() {
-  const { t } = useTranslation()
+  const t = usePluginT()
   const [settings, setSettings] = useState<Settings | null>(null)
+  /** Companion plugins installed in the app; decides which setup to show. */
+  const [features, setFeatures] = useState<AdminRazorpayFeatures>({
+    route_payouts: false,
+  })
   const [form, setForm] = useState<Form | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -119,11 +127,12 @@ export default function RazorpaySettingsPage() {
   // promise callbacks, and not at all once the page has unmounted.
   useEffect(() => {
     let cancelled = false
-    client.admin.razorpay.settings
-      .query()
-      .then(({ settings }) => {
+    razorpayApi
+      .getSettings()
+      .then(({ settings, features }) => {
         if (cancelled) return
         setSettings(settings)
+        setFeatures(features)
         setForm(toForm(settings))
         setLoadError(null)
       })
@@ -155,7 +164,7 @@ export default function RazorpaySettingsPage() {
     if (!form) return
     setSaving(true)
     try {
-      const { settings } = await client.admin.razorpay.settings.mutate({
+      const { settings, features } = await razorpayApi.saveSettings({
         enabled: form.enabled,
         key_id: form.key_id.trim() || null,
         key_secret: form.key_secret || undefined,
@@ -165,6 +174,7 @@ export default function RazorpaySettingsPage() {
         merchant_name: form.merchant_name.trim() || null,
       })
       setSettings(settings)
+      setFeatures(features)
       setForm(toForm(settings))
       setVerifyResult(null)
       toast.success(t("razorpay.saved"))
@@ -180,7 +190,7 @@ export default function RazorpaySettingsPage() {
     setVerifying(true)
     setVerifyResult(null)
     try {
-      const res = await client.admin.razorpay.verify.mutate({})
+      const res = await razorpayApi.verify()
       const message = t("razorpay.verify.success", {
         mode:
           res.mode === "live" ? t("razorpay.modeLive") : t("razorpay.modeTest"),
@@ -209,7 +219,8 @@ export default function RazorpaySettingsPage() {
     }
   }
 
-  const backend = __BACKEND_URL__.replace(/\/+$/, "")
+  /** Public backend origin, without a trailing slash (same one the API calls use). */
+  const backend = backendUrl()
   /** Medusa's payment webhook route for this provider. */
   const webhookUrl = `${backend}${WEBHOOK_PATH}`
   /** Mercur's payout webhook route (Route transfers and linked accounts). */
@@ -392,7 +403,7 @@ export default function RazorpaySettingsPage() {
           </Text>
         </div>
         <div className="flex flex-col gap-y-4 px-6 py-4">
-          {/* Two endpoints: payments (Medusa) and seller payouts (Mercur). */}
+          {/* Payments always; seller payouts only when the payouts plugin is installed. */}
           {[
             {
               key: "payments",
@@ -400,12 +411,16 @@ export default function RazorpaySettingsPage() {
               hint: t("razorpay.webhook.urlHint"),
               url: webhookUrl,
             },
-            {
-              key: "payouts",
-              label: t("razorpay.webhook.payoutUrl"),
-              hint: t("razorpay.webhook.payoutUrlHint"),
-              url: payoutWebhookUrl,
-            },
+            ...(features.route_payouts
+              ? [
+                  {
+                    key: "payouts",
+                    label: t("razorpay.webhook.payoutUrl"),
+                    hint: t("razorpay.webhook.payoutUrlHint"),
+                    url: payoutWebhookUrl,
+                  },
+                ]
+              : []),
           ].map((hook) => (
             <Field key={hook.key} label={hook.label} hint={hook.hint}>
               <div className="flex gap-x-2">
@@ -422,11 +437,13 @@ export default function RazorpaySettingsPage() {
             </Field>
           ))}
         </div>
-        <div className="px-6 py-4">
-          <Text size="small" className="text-ui-fg-subtle">
-            {t("razorpay.payouts.note")}
-          </Text>
-        </div>
+        {features.route_payouts && (
+          <div className="px-6 py-4">
+            <Text size="small" className="text-ui-fg-subtle">
+              {t("razorpay.payouts.note")}
+            </Text>
+          </div>
+        )}
       </Container>
 
       <Container className="divide-y p-0">
@@ -506,7 +523,7 @@ function SecretField(props: {
   onChange: (value: string) => void
   onToggleClear: () => void
 }) {
-  const { t } = useTranslation()
+  const t = usePluginT()
   const {
     label,
     status,

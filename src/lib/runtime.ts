@@ -34,10 +34,12 @@ interface RuntimeState {
   ttlMs: number
   cached?: { value: RazorpayRuntimeConfig | undefined; at: number }
   inflight?: Promise<RazorpayRuntimeConfig | undefined>
+  /** Optional features that companion plugins have announced (see registerRazorpayFeature). */
+  features?: Set<RazorpayFeature>
 }
 
 /** Global registry key; `Symbol.for` returns the same symbol in every copy of the package. */
-const STATE_KEY = Symbol.for("mercur-plugin-razorpay/runtime-config")
+const STATE_KEY = Symbol.for("medusa-plugin-razorpay-payments/runtime-config")
 
 /**
  * Returns the process-wide state, creating it on first use.
@@ -176,4 +178,32 @@ export function mergeRazorpayOptions(
       ? runtime.merchantName
       : base.merchantName,
   }
+}
+
+/**
+ * Optional features that companion plugins can add on top of payments.
+ * `route-payouts`: seller payouts through Razorpay Route (mercur-plugin-razorpay-payouts).
+ */
+export type RazorpayFeature = "route-payouts"
+
+/**
+ * Announces that a companion plugin is installed, so the admin screen can show
+ * the extra setup it needs (for Route payouts, a second webhook URL). Called by
+ * the companion's provider when Medusa loads it. Safe to call more than once.
+ *
+ * @param feature - The feature being enabled.
+ */
+export function registerRazorpayFeature(feature: RazorpayFeature): void {
+  const state = state_()
+  ;(state.features ??= new Set()).add(feature)
+}
+
+/**
+ * Tells whether a companion plugin has announced a feature in this process.
+ *
+ * @param feature - The feature to check.
+ * @returns True once {@link registerRazorpayFeature} was called for it.
+ */
+export function hasRazorpayFeature(feature: RazorpayFeature): boolean {
+  return state_().features?.has(feature) ?? false
 }

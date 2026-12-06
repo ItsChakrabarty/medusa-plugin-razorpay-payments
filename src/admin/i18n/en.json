@@ -1,6 +1,7 @@
 {
   "razorpay": {
     "title": "Razorpay",
+    "navGroup": "Payments",
     "description": "Accept UPI, cards, netbanking and wallets with Razorpay. The key secret and webhook secret are stored encrypted and never shown again after saving.",
     "loading": "Loading…",
     "loadError": "Could not load settings: {{message}}",
@@ -36,7 +37,7 @@
     },
     "webhook": {
       "title": "Webhooks",
-      "description": "In the Razorpay Dashboard → Webhooks, add both URLs below with the same secret as above. Razorpay doesn't accept localhost URLs, so use your public API address in production.",
+      "description": "In the Razorpay Dashboard → Webhooks, add each URL below with the same secret as above. Razorpay doesn't accept localhost URLs, so use your public API address in production.",
       "url": "Payments webhook URL",
       "urlHint": "Events: payment.authorized, payment.captured, payment.failed, order.paid.",
       "payoutUrl": "Seller payouts webhook URL",

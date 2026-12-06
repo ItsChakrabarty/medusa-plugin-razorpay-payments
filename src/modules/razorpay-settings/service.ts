@@ -3,7 +3,7 @@
  *
  * It stores the marketplace's Razorpay keys (one row), encrypts the key secret
  * and webhook secret at rest, gives the admin a masked view and feeds decrypted
- * settings to the `mercur-plugin-razorpay` provider through its
+ * settings to the `medusa-plugin-razorpay-payments` provider through its
  * runtime-config resolver.
  *
  * Writes are only reached through the `update-razorpay-settings` workflow, whose

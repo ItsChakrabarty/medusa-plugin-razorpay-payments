@@ -1,7 +1,7 @@
 /**
  * Razorpay payment provider entry, loaded by Medusa's payment module when
  * `medusa-config.ts` lists
- * `resolve: "mercur-plugin-razorpay/providers/razorpay"`.
+ * `resolve: "medusa-plugin-razorpay-payments/providers/razorpay"`.
  *
  * Customers pay through Razorpay Checkout (orders, capture, refunds and
  * webhooks); see `./service.ts`.
